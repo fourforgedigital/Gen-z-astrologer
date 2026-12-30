@@ -68,3 +68,29 @@ $('sr').innerHTML=box('मांगलिक जाँच',`<p><b>लग्न �
 
 fill();route();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+
+/* पंचांग card: download / share */
+{const bar=document.createElement('div');bar.innerHTML='<button type="button" class="go" id="pks">📤 पंचांग card share करें</button><button type="button" id="pkd">⬇️ पंचांग card download करें</button><p id="pkm" aria-live="polite"></p>';$('pan').after(bar);
+let logo=null;const sv=document.querySelector('.logo svg').cloneNode(true);sv.setAttribute('width',400);sv.setAttribute('height',400);const im=new Image();im.onload=()=>logo=im;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(sv));
+if(document.fonts)['600 40px Mukta','800 60px Mukta','400 60px "Tiro Devanagari Hindi"'].forEach(f=>document.fonts.load(f,'कखग Gen').catch(()=>{}));
+function card(){const rows=[...document.querySelectorAll('#pan tr')].slice(1).map(r=>[...r.cells].map(c=>c.textContent));if(!rows.length)return null;
+const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d'),SER='"Tiro Devanagari Hindi",Mukta,serif',GOLD='#f3d29a',CREAM='#fff6ea';
+const g=x.createLinearGradient(0,0,0,1920);[[0,'#120a2e'],[.45,'#2c1654'],[.75,'#5a2a6e'],[1,'#b65f7a']].forEach(([p,c])=>g.addColorStop(p,c));x.fillStyle=g;x.fillRect(0,0,1080,1920);
+x.strokeStyle='rgba(243,210,154,.7)';x.lineWidth=3;x.strokeRect(36,36,1008,1848);
+const tx=(s,X,y,f,c,al='center',max=900)=>{x.font=f;x.fillStyle=c;x.textAlign=al;x.fillText(s,X,y,max)};
+if(logo)x.drawImage(logo,440,80,200,200);
+tx('Gen-Z Astrologer',540,360,'800 64px Mukta,sans-serif',GOLD);
+tx($('pd').value==today()?'आज का पंचांग':'पंचांग',540,470,'400 84px '+SER,CREAM);
+tx(new Date($('pd').value+'T12:00:00+05:30').toLocaleDateString('hi-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'long',year:'numeric'})+' • '+$('pc').value,540,550,'600 40px Mukta,sans-serif','#e9dcf7');
+x.fillStyle='rgba(255,255,255,.09)';x.fillRect(80,610,920,rows.length*112+40);
+rows.forEach(([a,b],i)=>{const y=705+i*112;tx(a,130,y,'600 40px Mukta,sans-serif',GOLD,'left',260);tx(b,950,y,'400 46px '+SER,CREAM,'right',560);if(i<rows.length-1){x.fillStyle='rgba(243,210,154,.25)';x.fillRect(120,y+36,840,2)}});
+tx('अपने शहर का पंचांग देखें',540,1710,'400 48px '+SER,CREAM);
+tx(BASE_URL.split('//')[1]+'/panchang',540,1780,'600 36px Mukta,sans-serif',CREAM);
+tx('© '+today().slice(0,4)+' Lakshya Acharya',540,1840,'600 28px Mukta,sans-serif','#e9dcf7');
+return cv.toDataURL('image/png')}
+const save=png=>{const a=document.createElement('a');a.href=png;a.download='genz-panchang-'+$('pd').value+'.png';document.body.append(a);a.click();a.remove()};
+$('pkd').onclick=()=>{const p=card();if(p){save(p);$('pkm').textContent='✅ Card download हो रहा है।'}else $('pkm').textContent='पहले पंचांग लोड होने दें।'};
+$('pks').onclick=async()=>{const p=card();if(!p){$('pkm').textContent='पहले पंचांग लोड होने दें।';return}
+const u=Uint8Array.from(atob(p.split(',')[1]),c=>c.charCodeAt(0)),f=new File([u],'genz-panchang.png',{type:'image/png'});
+if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'पंचांग ✨ '+BASE_URL+'/panchang'});return}catch(e){if(e.name=='AbortError')return}}
+save(p);$('pkm').textContent='सीधे share नहीं हुआ, card download कर दिया है।'}}
