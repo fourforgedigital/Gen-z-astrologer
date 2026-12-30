@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gen-z-astrologer.vercel.app/sitemap.xml
