@@ -1,1 +1,1 @@
-{"cleanUrls":true,"trailingSlash":false,"rewrites":[{"source":"/rashifal/:slug","destination":"/rashifal-:slug"}]}
+{"trailingSlash":false,"rewrites":[{"source":"/rashifal/:slug","destination":"/rashifal-:slug.html"},{"source":"/:page","destination":"/:page.html"}]}
